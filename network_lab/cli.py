@@ -1,4 +1,10 @@
-"""Offline network design command-line interface."""
+"""Offline network design command-line interface.
+
+Untrusted JSON is read from a regular, non-symlink file of at most 1 MiB and
+may nest containers at most MAX_JSON_DEPTH levels deep. The nesting limit is
+checked on the raw bytes before parsing, so hostile input fails with a normal
+input error instead of exhausting the interpreter stack.
+"""
 from __future__ import annotations
 import argparse
 import json
@@ -11,6 +17,12 @@ from .planner import plan_subnets
 from .policy import evaluate_packet
 
 MAX_JSON_BYTES = 1_048_576
+# Maximum container nesting depth accepted from JSON input. A top-level array
+# or object counts as depth 1. Real segment and rule documents need at most 3.
+MAX_JSON_DEPTH = 64
+
+_OPENING_BYTES = (0x5B, 0x7B)  # [ {
+_CLOSING_BYTES = (0x5D, 0x7D)  # ] }
 
 def _reject_duplicate_keys(pairs):
     result = {}
@@ -22,6 +34,36 @@ def _reject_duplicate_keys(pairs):
 
 def _reject_json_constant(value: str):
     raise ValueError(f"Non-standard JSON constant is not allowed: {value}")
+
+def _check_nesting_depth(raw: bytes) -> None:
+    """Reject JSON whose container nesting exceeds MAX_JSON_DEPTH.
+
+    Scans raw bytes so the limit is enforced before UTF-8 decoding and before
+    the recursive parser. Brackets inside strings, including escaped quotes,
+    are ignored. Malformed structure that stays within the limit is left to
+    json.loads, which reports a controlled JSONDecodeError.
+    """
+    depth = 0
+    in_string = False
+    escaped = False
+    for byte in raw:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif byte == 0x5C:  # backslash
+                escaped = True
+            elif byte == 0x22:  # double quote
+                in_string = False
+        elif byte == 0x22:
+            in_string = True
+        elif byte in _OPENING_BYTES:
+            depth += 1
+            if depth > MAX_JSON_DEPTH:
+                raise ValueError(
+                    f"Input JSON exceeds the maximum nesting depth of {MAX_JSON_DEPTH}."
+                )
+        elif byte in _CLOSING_BYTES and depth > 0:
+            depth -= 1
 
 def load_json(path_text: str) -> Any:
     path = Path(path_text)
@@ -48,7 +90,16 @@ def load_json(path_text: str) -> Any:
         after_id = (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns, after.st_ctime_ns)
         if before_id != after_id:
             raise ValueError("Input JSON changed while being read.")
-        return json.loads(b"".join(chunks).decode("utf-8"), object_pairs_hook=_reject_duplicate_keys, parse_constant=_reject_json_constant)
+        raw = b"".join(chunks)
+        _check_nesting_depth(raw)
+        try:
+            return json.loads(raw.decode("utf-8"), object_pairs_hook=_reject_duplicate_keys, parse_constant=_reject_json_constant)
+        except RecursionError:
+            # Defence in depth: the scan above should make this unreachable,
+            # but never let a hostile document surface as a traceback.
+            raise ValueError(
+                f"Input JSON exceeds the maximum nesting depth of {MAX_JSON_DEPTH}."
+            ) from None
     finally:
         os.close(fd)
 
