@@ -1,0 +1,6 @@
+[project]
+name = "chitalu-enterprise-network-lab"
+version = "0.1.0"
+description = "Offline enterprise IPv4 subnet planning and segmentation policy simulation"
+requires-python = ">=3.10"
+dependencies = []
