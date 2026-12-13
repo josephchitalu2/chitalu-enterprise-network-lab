@@ -33,4 +33,4 @@ python3 -m unittest discover -s tests -v
 - Treat a design calculation as a proposal, not proof of a deployed network.
 - Record assumptions, test evidence, limitations and rollback considerations.
 
-Read [Architecture](docs/ARCHITECTURE.md), [Threat model](docs/THREAT_MODEL.md) and [Roadmap](docs/ROADMAP.md).
+Read [Architecture](docs/ARCHITECTURE.md), [Threat model](docs/THREAT_MODEL.md), [Roadmap](docs/ROADMAP.md), [upstream engineering influences](docs/UPSTREAM_INFLUENCES.md) and [reuse/attribution policy](docs/REUSE_POLICY.md).
