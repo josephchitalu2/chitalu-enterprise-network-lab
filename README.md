@@ -14,16 +14,16 @@ The executable foundation is currently available on [draft PR #1](https://github
 
 The planned first release is an offline subnet planner and ordered segmentation-policy simulator. It does not configure or scan real networks.
 
-## Quick start
+## Review the implementation
 
-Requires Python 3.10+ and uses only the Python standard library.
+The working CLI and tests are in the feature branch for [draft PR #1](https://github.com/josephchitalu2/chitalu-enterprise-network-lab/pull/1). In an existing clone, inspect and run its checks with:
 
 ```bash
-python3 -m network_lab plan --parent 10.40.0.0/24 --segments examples/segments.json
-python3 -m network_lab policy-check --rules examples/firewall_rules.json \
-  --source USERS --destination DATABASE --protocol tcp --port 5432
-python3 -m unittest discover -s tests -v
+gh pr checkout 1
+bash scripts/check.sh
 ```
+
+The implementation is not on `main` until the owner reviews and merges the PR. After that, the README quick-start commands and architecture documentation will be available from the default branch.
 
 ## Engineering principles
 
@@ -33,4 +33,3 @@ python3 -m unittest discover -s tests -v
 - Treat a design calculation as a proposal, not proof of a deployed network.
 - Record assumptions, test evidence, limitations and rollback considerations.
 
-Read [Architecture](docs/ARCHITECTURE.md), [Threat model](docs/THREAT_MODEL.md) and [Roadmap](docs/ROADMAP.md).
