@@ -31,8 +31,10 @@ def validate_rules(rules: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
         if rule_id in seen:
             raise PolicyError(f"Duplicate rule id: {rule_id}")
         seen.add(rule_id)
-        if protocol not in _PROTOCOLS or action not in _ACTIONS:
-            raise PolicyError(f"Rule {rule_id} has an unsupported protocol or action.")
+        if not isinstance(protocol, str) or protocol not in _PROTOCOLS:
+            raise PolicyError(f"Rule {rule_id} has an unsupported protocol.")
+        if not isinstance(action, str) or action not in _ACTIONS:
+            raise PolicyError(f"Rule {rule_id} has an unsupported action.")
         port = rule.get("port")
         if port is not None and (isinstance(port, bool) or not isinstance(port, int) or not 1 <= port <= 65535):
             raise PolicyError(f"Rule {rule_id} port must be an integer from 1 to 65535.")
