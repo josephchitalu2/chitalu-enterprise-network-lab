@@ -26,6 +26,14 @@ class PolicyTests(unittest.TestCase):
         result = evaluate_packet(rules, source="GUESTS", destination="APP", protocol="tcp", port=443)
         self.assertEqual(result["matched_rule"], "allow-all")
 
+
+    def test_rejects_non_string_protocol_and_action(self):
+        bad_protocol = [{"id": "bad", "source": "*", "destination": "*", "protocol": [], "action": "deny"}]
+        bad_action = [{"id": "bad", "source": "*", "destination": "*", "protocol": "tcp", "action": []}]
+        for rules in (bad_protocol, bad_action):
+            with self.subTest(rules=rules), self.assertRaises(PolicyError):
+                evaluate_packet(rules, source="A", destination="B", protocol="tcp", port=443)
+
     def test_rejects_duplicate_ids_and_boolean_ports(self):
         with self.assertRaises(PolicyError):
             evaluate_packet([self.rules[0], self.rules[0]], source="GUESTS", destination="DB", protocol="tcp", port=1)
