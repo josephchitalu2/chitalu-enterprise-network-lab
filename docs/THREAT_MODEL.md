@@ -13,6 +13,7 @@ All CLI JSON files are untrusted inputs. The current tool only processes local o
 ## Controls
 
 - Input files are limited to 1 MiB, required to be regular files and rejected when symbolic links.
+- JSON container nesting is limited to 64 levels, checked before parsing so deep input cannot exhaust the interpreter stack.
 - Segment and rule counts and numeric fields are bounded.
 - IPv4 allocation rejects duplicates and parent exhaustion; subnet alignment prevents overlapping allocations.
 - Policy parsing rejects invalid structures, actions and protocols.
