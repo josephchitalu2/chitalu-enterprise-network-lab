@@ -12,6 +12,17 @@ from .policy import evaluate_packet
 
 MAX_JSON_BYTES = 1_048_576
 
+def _reject_duplicate_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate JSON key: {key}")
+        result[key] = value
+    return result
+
+def _reject_json_constant(value: str):
+    raise ValueError(f"Non-standard JSON constant is not allowed: {value}")
+
 def load_json(path_text: str) -> Any:
     path = Path(path_text)
     if path.is_symlink():
@@ -33,11 +44,11 @@ def load_json(path_text: str) -> Any:
                 raise ValueError("Input JSON exceeds the 1 MiB limit.")
             chunks.append(chunk)
         after = os.fstat(fd)
-        before_id = (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns)
-        after_id = (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns)
+        before_id = (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns, before.st_ctime_ns)
+        after_id = (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns, after.st_ctime_ns)
         if before_id != after_id:
             raise ValueError("Input JSON changed while being read.")
-        return json.loads(b"".join(chunks).decode("utf-8"))
+        return json.loads(b"".join(chunks).decode("utf-8"), object_pairs_hook=_reject_duplicate_keys, parse_constant=_reject_json_constant)
     finally:
         os.close(fd)
 
