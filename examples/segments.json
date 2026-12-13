@@ -1,0 +1,6 @@
+[
+  {"name": "USERS", "hosts": 100},
+  {"name": "SERVERS", "hosts": 24},
+  {"name": "GUESTS", "hosts": 40},
+  {"name": "MANAGEMENT", "hosts": 12}
+]

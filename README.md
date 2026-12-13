@@ -25,6 +25,17 @@ bash scripts/check.sh
 
 The implementation is not on `main` until the owner reviews and merges the PR. After that, the README quick-start commands and architecture documentation will be available from the default branch.
 
+## Quick start
+
+Requires Python 3.10+ and uses only the Python standard library.
+
+```bash
+python3 -m network_lab plan --parent 10.40.0.0/24 --segments examples/segments.json
+python3 -m network_lab policy-check --rules examples/firewall_rules.json \
+  --source USERS --destination DATABASE --protocol tcp --port 5432
+python3 -m unittest discover -s tests -v
+```
+
 ## Engineering principles
 
 - Use synthetic addressing and traffic only unless an owner authorises a lab target.
@@ -33,3 +44,5 @@ The implementation is not on `main` until the owner reviews and merges the PR. A
 - Treat a design calculation as a proposal, not proof of a deployed network.
 - Record assumptions, test evidence, limitations and rollback considerations.
 
+
+Read [Architecture](docs/ARCHITECTURE.md), [Threat model](docs/THREAT_MODEL.md), [Roadmap](docs/ROADMAP.md), [upstream engineering influences](docs/UPSTREAM_INFLUENCES.md) and [reuse/attribution policy](docs/REUSE_POLICY.md).
