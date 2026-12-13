@@ -8,11 +8,22 @@ A reproducible, offline-first engineering lab for designing and validating small
 
 Demonstrate the complete engineering cycle: requirements, addressing design, segmentation policy, verification evidence, operational documentation and defensible trade-offs.
 
-## Current status
+## Delivery status
 
-- **Implemented in the initial foundation:** bounded-input subnet planning, deterministic allocation, ordered firewall-policy simulation, command-line interface and synthetic tests.
-- **Planned:** VLAN topology exports, routing design checks, DHCP/DNS service design, VPN architecture and lab-based packet validation.
-- **Not claimed:** live network deployment, production firewall enforcement, external scanning or certification.
+The executable foundation is currently available on [draft PR #1](https://github.com/josephchitalu2/chitalu-enterprise-network-lab/pull/1) and is awaiting owner review. The default `main` branch is only the initial project landing page; do not treat the feature-branch implementation as released until the PR is merged.
+
+The planned first release is an offline subnet planner and ordered segmentation-policy simulator. It does not configure or scan real networks.
+
+## Review the implementation
+
+The working CLI and tests are in the feature branch for [draft PR #1](https://github.com/josephchitalu2/chitalu-enterprise-network-lab/pull/1). In an existing clone, inspect and run its checks with:
+
+```bash
+gh pr checkout 1
+bash scripts/check.sh
+```
+
+The implementation is not on `main` until the owner reviews and merges the PR. After that, the README quick-start commands and architecture documentation will be available from the default branch.
 
 ## Quick start
 
@@ -32,5 +43,6 @@ python3 -m unittest discover -s tests -v
 - Keep policy decisions explainable with the matched rule.
 - Treat a design calculation as a proposal, not proof of a deployed network.
 - Record assumptions, test evidence, limitations and rollback considerations.
+
 
 Read [Architecture](docs/ARCHITECTURE.md), [Threat model](docs/THREAT_MODEL.md), [Roadmap](docs/ROADMAP.md), [upstream engineering influences](docs/UPSTREAM_INFLUENCES.md) and [reuse/attribution policy](docs/REUSE_POLICY.md).
