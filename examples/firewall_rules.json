@@ -1,0 +1,5 @@
+[
+  {"id": "allow-users-to-app-https", "source": "USERS", "destination": "APPLICATION", "protocol": "tcp", "port": 443, "action": "allow"},
+  {"id": "allow-app-to-database", "source": "APPLICATION", "destination": "DATABASE", "protocol": "tcp", "port": 5432, "action": "allow"},
+  {"id": "deny-guests-to-internal", "source": "GUESTS", "destination": "*", "protocol": "any", "action": "deny"}
+]
